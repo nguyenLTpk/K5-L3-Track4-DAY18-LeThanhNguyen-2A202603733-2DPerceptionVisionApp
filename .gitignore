@@ -6,3 +6,4 @@ runs/
 .env
 dataset/labels/*.cache
 /yolo26n.pt
+/weights/

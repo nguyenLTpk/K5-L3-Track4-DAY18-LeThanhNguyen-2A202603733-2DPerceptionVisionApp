@@ -1,0 +1,5 @@
+train: 128 ảnh (56 ảnh thật, 36 tác giả, 13 ảnh không có vật) | 306 box: chai_nhua=121, lon_nhom=96, hop_giay=89
+val  :  26 ảnh (26 ảnh thật, 26 tác giả, 5 ảnh không có vật) | 33 box: chai_nhua=15, lon_nhom=9, hop_giay=9
+test :  29 ảnh (29 ảnh thật, 29 tác giả, 4 ảnh không có vật) | 38 box: chai_nhua=19, lon_nhom=10, hop_giay=9
+Tác giả nằm ở nhiều tập: 0 | cặp ảnh gần trùng khác tập (dHash <= 6): 0
+DỮ LIỆU ĐẠT

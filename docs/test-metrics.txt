@@ -1,0 +1,23 @@
+=== SMART-SORT VISION: HELD-OUT TEST EVALUATION ===
+Weights: models/final.pt | imgsz=320 | locked val threshold conf=0.35
+Test set: 29 unseen real photos (38 labeled items + 4 hard-negative photos without target items)
+
+Kết quả test: mAP50 = 0.505, mAP50-95 = 0.413, F1 = 0.427 (Precision = 0.373, Recall = 0.500)
+App Count MAE = 0.793 items/image | TP=19 FP=32 FN=19
+Hard-negative false alarms = 3/4 images
+CPU Inference Latency = 62.7 ms/image
+Target set before testing: F1 >= 0.75 -> NOT MET; Count MAE <= 0.50 -> NOT MET
+
+Per-class breakdown at locked threshold:
+  - chai_nhua : AP50=0.507 | P=0.370 R=0.526 (TP=10, FP=17, FN=9)
+  - lon_nhom  : AP50=0.536 | P=0.316 R=0.600 (TP=6, FP=13, FN=4)
+  - hop_giay  : AP50=0.472 | P=0.600 R=0.333 (TP=3, FP=2, FN=6)
+
+Missed items: 19 = 12 localized but wrong class (IoU >= 0.5) + 7 not localized
+Total test images with >=1 error: 19/29
+  [docs/error_1.jpg] chai_nhua_amraepowell_19133754.jpg | GT=3, Pred=3, FP=3, FN=3, confused=chai_nhua->lon_nhom 0.85, chai_nhua->lon_nhom 0.75, chai_nhua->lon_nhom 0.39
+  [docs/error_2.jpg] chai_nhua_arnoldreinhold_251541.jpg | GT=4, Pred=5, FP=3, FN=2, confused=chai_nhua->lon_nhom 0.76, chai_nhua->lon_nhom 0.75
+  [docs/error_3.jpg] hard_negative_george_chernilevsky_68171881.jpg | GT=0, Pred=4, FP=4, FN=0, confused=none
+  [docs/error_4.jpg] lon_nhom_canowater_91993927.jpg | GT=2, Pred=2, FP=2, FN=2, confused=lon_nhom->chai_nhua 0.93, lon_nhom->chai_nhua 0.90
+[Zero-shot Baseline YOLOWorld @ conf=0.20, imgsz=640]
+  Precision = 0.364, Recall = 0.421, F1 = 0.390, Count MAE = 0.690, Hard-Neg FP = 4/4, CPU = 457.8 ms/img

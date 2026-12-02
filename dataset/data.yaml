@@ -1,0 +1,7 @@
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: chai_nhua
+  1: lon_nhom
+  2: hop_giay

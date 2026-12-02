@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartSort Vision · Kiểm kê &amp; Cảnh báo Rác Tái Chế</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #dce3de;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --blue: #1d4ed8;
+      --orange: #c2410c;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --accent: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(120deg, #0f766e, #15803d);
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 2px 0 0; opacity: .9; font-size: .92rem; }
+    .badge { background: rgba(255,255,255,.18); padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+    main { max-width: 1240px; margin: 22px auto; padding: 0 20px; display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    label.lbl { display: block; font-size: .85rem; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
+    select, input[type=file] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: .95rem; background: #fff; }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-row input { flex: 1; }
+    .range-row output { font-weight: 700; min-width: 44px; text-align: right; color: var(--accent); }
+    .btn {
+      width: 100%; margin-top: 14px; padding: 11px 14px; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: .98rem; cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .samples { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; max-height: 210px; overflow: auto; }
+    .sample-btn {
+      padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc;
+      font-size: .78rem; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .sample-btn.active { border-color: var(--accent); background: #ccfbf1; font-weight: 700; }
+    .results-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 780px) { .results-grid { grid-template-columns: 1fr; } }
+    .img-wrap { background: #0f172a; border-radius: 12px; overflow: hidden; min-height: 320px; display: flex; align-items: center; justify-content: center; }
+    .img-wrap img { max-width: 100%; max-height: 520px; display: block; }
+    .alert-box { padding: 14px 16px; border-radius: 12px; margin-bottom: 14px; border-left: 5px solid var(--green); background: var(--green-bg); }
+    .alert-box.danger { border-left-color: var(--red); background: var(--red-bg); color: #7f1d1d; }
+    .alert-box h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .alert-box p { margin: 0; font-size: .9rem; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .kpi b { display: block; font-size: 1.35rem; }
+    .kpi span { font-size: .78rem; color: var(--muted); }
+    .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .pill { border-radius: 10px; padding: 10px; color: #fff; text-align: center; font-weight: 700; }
+    .pill.c0 { background: var(--green); }
+    .pill.c1 { background: var(--blue); }
+    .pill.c2 { background: var(--orange); }
+    .pill small { display: block; font-weight: 400; font-size: .76rem; opacity: .92; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: .76rem; text-transform: uppercase; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-weight: 600; }
+    .tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tl-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(12px, 1fr)); gap: 3px; margin: 10px 0; }
+    .tl-cell { height: 22px; border-radius: 3px; background: #e2e8f0; }
+    .tl-cell.raw { background: #fbbf24; }
+    .tl-cell.on { background: #dc2626; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>SmartSort Vision · Trợ lý Phân loại &amp; Kiểm kê Rác Tái Chế</h1>
+    <p>Phát hiện Chai nhựa, Lon nhôm, Hộp giấy · Tính điểm xanh &amp; Cảnh báo lẫn rác theo thùng</p>
+  </div>
+  <div class="badge" id="modelBadge">Đang tải cấu hình...</div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="tabs">
+      <button class="tab on" id="tabImg" type="button">Ảnh / Kiểm kê</button>
+      <button class="tab" id="tabVid" type="button">Video (Chống nhấp nháy)</button>
+    </div>
+
+    <label class="lbl" for="binMode">Chế độ thùng rác</label>
+    <select id="binMode"></select>
+
+    <label class="lbl" for="confSlider">Ngưỡng confidence (mặc định chốt từ val)</label>
+    <div class="range-row">
+      <input type="range" id="confSlider" min="0.10" max="0.85" step="0.05" value="0.35">
+      <output id="confOut">0.35</output>
+    </div>
+
+    <div id="imgPanel">
+      <label class="lbl" for="fileInput">Tải ảnh từ máy</label>
+      <input type="file" id="fileInput" accept="image/*">
+
+      <label class="lbl">Hoặc chọn ảnh kiểm thử chưa từng thấy (tập test)</label>
+      <div class="samples" id="sampleList"></div>
+      <button class="btn" id="runBtn" type="button">Phân tích ảnh</button>
+    </div>
+
+    <div id="vidPanel" style="display:none">
+      <label class="lbl" for="vidInput">Tải video khay/thùng rác (.mp4, .webm)</label>
+      <input type="file" id="vidInput" accept="video/*">
+      <label class="lbl">Lọc chống nhấp nháy: bật sau N=3, tắt sau M=5 frame liên tiếp (tối đa 36 frame lấy mẫu đều)</label>
+      <button class="btn" id="runVidBtn" type="button">Phân tích chuỗi frame video</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div id="imgResult">
+      <div class="results-grid">
+        <div class="img-wrap">
+          <img id="outImg" alt="Ảnh kết quả" style="display:none">
+          <span id="placeholder" style="color:#94a3b8">Chọn một ảnh mẫu hoặc tải ảnh lên để bắt đầu</span>
+        </div>
+        <div>
+          <div class="alert-box" id="alertBox">
+            <h3 id="statusTitle">Chưa có kết quả</h3>
+            <p id="statusRec">Hệ thống sẽ đếm từng loại, quy đổi điểm xanh và cảnh báo nếu lẫn rác sai thùng.</p>
+          </div>
+          <div class="counts">
+            <div class="pill c0"><span id="cnt0">0</span><small>Chai nhựa</small></div>
+            <div class="pill c1"><span id="cnt1">0</span><small>Lon nhôm</small></div>
+            <div class="pill c2"><span id="cnt2">0</span><small>Hộp giấy</small></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><b id="kpiPts">0</b><span>Điểm xanh</span></div>
+            <div class="kpi"><b id="kpiGrams">0g</b><span>Khối lượng</span></div>
+            <div class="kpi"><b id="kpiMs">–</b><span>CPU ms/ảnh</span></div>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Loại vật thể</th><th>Confidence</th></tr></thead>
+            <tbody id="detRows"><tr><td colspan="3" style="color:#64748b">Chưa có đối tượng</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="vidResult" style="display:none">
+      <h2>Kết quả lọc chống nhấp nháy theo thời gian (N=3, M=5)</h2>
+      <p id="vidSummary" style="color:var(--muted)">Tải một video để xem so sánh cảnh báo thô từng frame vs cảnh báo đã làm mượt.</p>
+      <label class="lbl">Cảnh báo thô theo từng frame (vàng = bật thô)</label>
+      <div class="tl-bar" id="tlRaw"></div>
+      <label class="lbl">Cảnh báo sau bộ lọc trễ N=3 / M=5 (đỏ = cảnh báo ổn định)</label>
+      <div class="tl-bar" id="tlSmooth"></div>
+      <div id="vidFrames" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let selectedSample = "";
+
+async function init() {
+  const cfg = await (await fetch("/api/config")).json();
+  $("#modelBadge").textContent = `yolo26n · imgsz=${cfg.imgsz} · conf mặc định=${cfg.default_conf.toFixed(2)}`;
+  $("#confSlider").value = cfg.default_conf;
+  $("#confOut").textContent = cfg.default_conf.toFixed(2);
+
+  const bm = $("#binMode");
+  cfg.bin_modes.forEach(m => {
+    const o = document.createElement("option");
+    o.value = m.id; o.textContent = m.label;
+    bm.appendChild(o);
+  });
+
+  const sl = $("#sampleList");
+  cfg.samples.forEach((name, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sample-btn" + (idx === 0 ? " active" : "");
+    b.textContent = name;
+    b.title = name;
+    b.onclick = () => {
+      selectedSample = name;
+      $("#fileInput").value = "";
+      document.querySelectorAll(".sample-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      runImage();
+    };
+    sl.appendChild(b);
+    if (idx === 0) selectedSample = name;
+  });
+  if (selectedSample) runImage();
+}
+
+$("#confSlider").oninput = () => { $("#confOut").textContent = Number($("#confSlider").value).toFixed(2); };
+$("#binMode").onchange = () => { if ($("#imgPanel").style.display !== "none") runImage(); };
+$("#tabImg").onclick = () => {
+  $("#tabImg").classList.add("on"); $("#tabVid").classList.remove("on");
+  $("#imgPanel").style.display = "block"; $("#vidPanel").style.display = "none";
+  $("#imgResult").style.display = "block"; $("#vidResult").style.display = "none";
+};
+$("#tabVid").onclick = () => {
+  $("#tabVid").classList.add("on"); $("#tabImg").classList.remove("on");
+  $("#vidPanel").style.display = "block"; $("#imgPanel").style.display = "none";
+  $("#vidResult").style.display = "block"; $("#imgResult").style.display = "none";
+};
+
+async function errorText(res) {
+  try { return (await res.json()).detail || `Lỗi ${res.status}`; } catch { return `Lỗi ${res.status}`; }
+}
+function showError(msg) {
+  $("#alertBox").className = "alert-box danger";
+  $("#statusTitle").textContent = "Không phân tích được";
+  $("#statusRec").textContent = msg;
+}
+
+async function runImage() {
+  const fd = new FormData();
+  const f = $("#fileInput").files[0];
+  if (f) fd.append("file", f);
+  else if (selectedSample) fd.append("sample_name", selectedSample);
+  else return;
+  fd.append("bin_mode", $("#binMode").value);
+  fd.append("conf", $("#confSlider").value);
+
+  const res = await fetch("/api/predict", { method: "POST", body: fd });
+  if (!res.ok) { showError(await errorText(res)); return; }
+  const data = await res.json();
+  $("#outImg").src = data.image_b64;
+  $("#outImg").style.display = "block";
+  $("#placeholder").style.display = "none";
+
+  const s = data.summary;
+  $("#alertBox").className = "alert-box" + (s.contaminated ? " danger" : "");
+  $("#statusTitle").textContent = s.status_title;
+  $("#statusRec").textContent = s.recommendation;
+  $("#cnt0").textContent = s.counts.chai_nhua || 0;
+  $("#cnt1").textContent = s.counts.lon_nhom || 0;
+  $("#cnt2").textContent = s.counts.hop_giay || 0;
+  $("#kpiPts").textContent = "+" + s.green_points;
+  $("#kpiGrams").textContent = s.estimated_grams + "g";
+  $("#kpiMs").textContent = data.latency_ms + " ms";
+
+  const tb = $("#detRows");
+  tb.innerHTML = data.boxes.length
+    ? data.boxes.map((b, i) => `<tr><td>${i+1}</td><td>${b.display}</td><td>${b.conf.toFixed(2)}</td></tr>`).join("")
+    : `<tr><td colspan="3" style="color:#64748b">Không phát hiện vật thể tái chế nào</td></tr>`;
+}
+
+$("#runBtn").onclick = runImage;
+$("#runVidBtn").onclick = async () => {
+  const f = $("#vidInput").files[0];
+  if (!f) { alert("Vui lòng chọn file video."); return; }
+  const fd = new FormData();
+  fd.append("file", f);
+  fd.append("bin_mode", $("#binMode").value);
+  fd.append("conf", $("#confSlider").value);
+  $("#vidSummary").textContent = "Đang xử lý video...";
+  const res = await fetch("/api/predict-video", { method: "POST", body: fd });
+  if (!res.ok) { $("#vidSummary").textContent = await errorText(res); return; }
+  const data = await res.json();
+  $("#vidSummary").textContent = `Đã phân tích ${data.frames_analyzed} frame: cảnh báo thô đổi trạng thái ${data.flips_raw} lần, sau bộ lọc N=3/M=5 đổi ${data.flips_smooth} lần.`;
+  $("#tlRaw").innerHTML = data.timeline.map(t => `<div class="tl-cell ${t.raw_seen ? "raw" : ""}" title="Frame ${t.frame}"></div>`).join("");
+  $("#tlSmooth").innerHTML = data.timeline.map(t => `<div class="tl-cell ${t.smooth_alert ? "on" : ""}" title="Frame ${t.frame}"></div>`).join("");
+  $("#vidFrames").innerHTML = data.preview_frames.map(fr => `<div><img src="${fr.image_b64}" style="width:100%;border-radius:8px;border:2px solid ${fr.smooth_alert ? "#dc2626" : "#cbd5e1"}"><div style="font-size:.8rem;color:#475569">Frame ${fr.frame} · ${fr.smooth_alert ? "CẢNH BÁO BẬT" : "Bình thường"}</div></div>`).join("");
+};
+
+init();
+</script>
+</body>
+</html>

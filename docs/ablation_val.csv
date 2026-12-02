@@ -1,0 +1,5 @@
+tag,data,imgsz,freeze,epochs,train_sec,val_precision,val_recall,val_mAP50,val_mAP50_95,cpu_ms_per_img
+base_real,data_real_only.yaml,320,0,30,354.5,0.589,0.4896,0.5305,0.3763,45.7
+plus_synth,data.yaml,320,0,30,683.4,0.9295,0.5481,0.6832,0.5126,46.9
+plus_synth_freeze,data.yaml,320,10,30,492.8,0.5989,0.4889,0.623,0.4681,60.6
+fast_192,data.yaml,192,0,30,315.8,0.5189,0.458,0.4459,0.3107,32.9
